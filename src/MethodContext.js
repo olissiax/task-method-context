@@ -8,8 +8,19 @@ import { EventEmitter } from './EventEmitter';
  */
 export const obj = {
     count: 0,
-    subscribe() {},
-    unsubscribe() {},
+    clickHandler: null,
+    subscribe() {
+        this.clickHandler = () => {
+            this.count++;
+        };
+        EventEmitter.on('click', this.clickHandler);
+    },
+    unsubscribe() {
+        if (this.clickHandler) {
+            EventEmitter.off('click', this.clickHandler);
+            this.clickHandler = null;
+        }
+    },
 };
 
 /*
@@ -19,7 +30,10 @@ obj1.first(1, 2, 3);
 // Внутренний вызов должен быть равносилен obj1.second(3, 2, 1)
  */
 export const obj1 = {
-    first(...args) {},
+    first(...args) {
+        const reversedArgs = args.reverse();
+        return this.second(...reversedArgs);
+    },
     second() {
         // здесь ничего писать не нужно
     },
